@@ -1,0 +1,1 @@
+import"./modulepreload-polyfill-P2Xu9kJm.js";import{a as e,i as t,n,r}from"./locar.es-ebI5eFsQ.js";var i=new n({cameraOptions:{near:.001,far:1e3,hFov:80}});try{let n=await i.start();n.fakeGps(-.72,51.05);let a=new r(10,10,10),o=new e({color:0xff0000}),s=new t(a,o);n.add(s,-.72,51.0505)}catch(e){alert(`Error: ${e.code} ${e.message}`)}

@@ -1,6 +1,6 @@
 {
   "dependencies": {
-    "locar": "0.2.12"
+    "locar": "0.2.13"
   },
   "devDependencies": {
     "esbuild": "^0.28.1",

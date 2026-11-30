@@ -3,7 +3,7 @@ import { App } from 'locar';
 
 
 const app = new App({ 
-    cameraOptions: { hFov: 80, near: 0.001, far: 1000 }
+    cameraOptions: { near: 0.001, far: 1000, hFov: 80 }
 });
 
 try {

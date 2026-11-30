@@ -43,9 +43,12 @@ class App extends EventEmitter {
 
         const { width, height } = this.#getDimensions();
         const aspect = width / height;
+        console.log(`LocAR: initial aspect is ${aspect}, width and height are ${width} ${height}`);
 
-        this.origHfov = threeObjects?.camera ? LocAR.vtoh(threeObjects.camera.fov, aspect) : cameraOptions?.hFov || 80;
+        // IMPORTANT setting a vfov of 60 as the default, for like-for-like comparison with R3F version
+        this.origHfov = threeObjects?.camera ? LocAR.vtoh(threeObjects.camera.fov, aspect) : cameraOptions?.hFov || LocAR.vtoh(60, aspect);
 
+        console.log(`LocAR: origHfov calculated as ${this.origHfov}`);
         const opacity = 0;
         this.cameraFeedDimensions = null;
 
@@ -95,6 +98,8 @@ class App extends EventEmitter {
                 const { width, height } = this.#getDimensions();
                 this.renderer.setSize(width, height);
                 this.camera.aspect = width / height;
+                console.log(`LocAR: Resized to: ${this.camera.aspect > 1 ? "landscape": "portrait"}`);
+                console.log(`LocAR: resize: w/h = ${width} ${height} aspect = ${this.camera.aspect}`);
                 this.syncFovWithWebcam(this.camera.aspect);
             });
 
@@ -131,7 +136,7 @@ class App extends EventEmitter {
                     landWidth: isLand ? ev.videoWidth : ev.videoHeight,
                     landHeight: isLand ? ev.videoHeight : ev.videoWidth
                 };
-
+                console.log(`LocAR: landscape camera feed dimensions = ${this.cameraFeedDimensions.landWidth} ${this.cameraFeedDimensions.landHeight}`);
                 const { width, height } = this.#getDimensions();
                 this.matchFovToWebcam(ev.videoWidth, ev.videoHeight, width / height);
                 this.camera.updateProjectionMatrix();
@@ -180,6 +185,7 @@ class App extends EventEmitter {
         if (aspectScreen === undefined) {
             const { width, height } = this.#getDimensions();
             aspectScreen = width / height;
+            console.log(`LocAR: syncFovWithWebcam(): aspectScreen = ${aspectScreen}, width = ${width}, height = ${height}`);
         }
 
         if (this.cameraFeedDimensions !== null) {
@@ -198,6 +204,7 @@ class App extends EventEmitter {
      * @param {number} aspectScreen  - the current screen aspect ratio
      */
     matchFovToWebcam(videoWidth: number, videoHeight: number, aspectScreen: number) {
+        console.log(`LocAR: matchFovToWebcam(): video w/h ${videoWidth} ${videoHeight}, aspectScreen ${aspectScreen}`);
         const aspectVideo = videoWidth / videoHeight;
 
         // If the screen aspect ratio is less than the camera feed aspect ratio, only part of the webcam feed horizontally
@@ -212,10 +219,12 @@ class App extends EventEmitter {
 
             // the fov thus needs to be adjusted by the window width divided by this scaled camera width
             const curHfov = LocAR.fovScale(this.origHfov, width / scaledVideoWidth);
+            console.log(`LocAR: screen more portraity: curHfov=${curHfov}`);
 
             // Three camera uses vertical, not horizontal, fov
             this.camera.fov = LocAR.htov(curHfov, aspectScreen);
         } else {
+            console.log(`LocAR: screen more landscapey: curHfov=${this.origHfov}`);
             this.camera.fov = LocAR.htov(this.origHfov, aspectScreen);
         }
     }

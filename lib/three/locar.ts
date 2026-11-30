@@ -173,6 +173,22 @@ class LocAR extends EventEmitter {
     return this.eastNorthToWorldCoords(projectedPos);
   }
 
+   /**
+   * Convert three.js/WebGL world coordinates to east/north.
+   * Uses the specified projection, and negates the northing (in typical
+   * projections, northings increase northwards, but in the WebGL coordinate
+   * system, we face negative z if the camera is at the origin with default
+   * rotation).
+   * Must not be called until an initial position is determined.
+   * @param {number} worldX - world x coordinate.
+   * @param {number} worldZ - world z coordinate.
+   * @return {Array} a two member array containing the longitude and latitude.
+   */
+  worldCoordsToLonLat(worldX: number, worldZ: number) : [number, number] {
+    const eastNorth = this.worldCoordsToEastNorth([worldX, worldZ]);
+    return this.#proj.unproject(eastNorth);
+  }
+
   /**
   * Convert projected east/north coordinates to three.js/WebGL world coordinates.
   * Negates the northing (in typical projections, northings increase northwards,
@@ -192,6 +208,28 @@ class LocAR extends EventEmitter {
       throw "No initial position determined";
     }
     return [projectedPos[0], -projectedPos[1]];
+  }
+
+  /**
+  * Convert three.js/WebGL world coordinates to projected eastings/northings.
+  * Negates the northing (in typical projections, northings increase northwards,
+  * but in the WebGL coordinate system, we face negative z if the camera is at 
+  * the origin with default rotation).
+  * Must not be called until an initial position is determined.
+  * It is assumed that the projected position is in the correct projection - no check
+  * for this is made.
+  * @param {Array} worldXZ - array containing the world x and z coordinates
+  * @return {Array} a two member array containing the easting and northing
+  */
+  worldCoordsToEastNorth(worldXZ: [number, number]): [number, number] {
+    worldXZ[1] = -worldXZ[1];
+    if (this.#initialPosition) {
+      worldXZ[0] += this.#initialPosition[0];
+      worldXZ[1] += this.#initialPosition[1];
+    } else {
+      throw "No initial position determined";
+    }
+    return [worldXZ[0], worldXZ[1]];
   }
 
   /**

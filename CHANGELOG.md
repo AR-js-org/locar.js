@@ -1,5 +1,10 @@
 # Updates
 
+## `0.2.13` (2026-11-30)
+
+- Fix iOS camera yaw changing when the device is rolled (#36) - thanks @darianwwu!
+- Add `worldCoordsToEastNorth()` and `worldCoordsToLonLat()` methods to `locar`. These come in useful if we need to convert world coordinates back to geographical coordinates, e.g. if we implement keyboard controls for the camera in an AR app for testing purposes and wish to display the lat/lon as the camera moves.
+
 ## `0.2.12` (2026-09-16)
 
 - Bugfix: use correct horizontal-to-vertical and vertical-to-horizontal field of view conversion.
